@@ -80,4 +80,4 @@ Choose an operation to see how a response becomes a Pydantic model. Both example
 
 Start with [ApiClient](reference/client.md), inspect the [per-call methods](reference/pending.md)
 or browse [built-in processors](reference/processors.md).
-See [what changed in 0.1.0rc1](project/changelog.md).
+See [what changed in 0.1.0](project/changelog.md).

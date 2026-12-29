@@ -1,8 +1,10 @@
 # Changelog
 
-## 0.1.0rc1
+## 0.1.0
 
-The first release candidate introduces a new public API for Python 3.11 and later.
+This release brings reusable REST and GraphQL operations to Python 3.11 and
+later. **Upgrading from 0.0.1 requires changes to imports and operation
+definitions.** See the migration table below.
 
 - Define reusable operations with HTTP method factories and GraphQL documents or builders.
 - Pass short keyword arguments or build a single request one step at a time.
@@ -15,8 +17,6 @@ The first release candidate introduces a new public API for Python 3.11 and late
 
 ## Migrating from 0.0.1
 
-This version breaks compatibility with 0.0.1.
-
 | Previous API | Replacement |
 | --- | --- |
 | `import apicall` | `import api_call` |
@@ -27,3 +27,8 @@ This version breaks compatibility with 0.0.1.
 
 Review your handling of non-2xx responses. REST returns an HTTPX response
 by default. Use a status-checking processor when the caller expects an exception.
+
+## 0.1.0rc1
+
+The first release candidate introduced the new `api_call` API on TestPyPI.
+Version `0.1.0` keeps the same API and dependencies.

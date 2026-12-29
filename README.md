@@ -2,11 +2,26 @@
 
 [![CI](https://github.com/groshevpavel/python_apicall/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/groshevpavel/python_apicall/actions/workflows/ci.yml)
 [![Documentation](https://github.com/groshevpavel/python_apicall/actions/workflows/docs.yml/badge.svg?branch=main)](https://groshevpavel.github.io/python_apicall/)
+[![PyPI](https://img.shields.io/pypi/v/python-apicall)](https://pypi.org/project/python-apicall/)
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-6045dd)](https://groshevpavel.github.io/python_apicall/getting-started/installation/)
 [![License MIT](https://img.shields.io/badge/license-MIT-087f72)](https://github.com/groshevpavel/python_apicall/blob/main/LICENSE)
 
 Define a REST or GraphQL operation once. Call it with the values that change
 and get back an HTTPX response, a GraphQL result or a validated Python object.
+
+## Install
+
+Use Python 3.11 or later. Install `python-apicall` and import `api_call`.
+Pip installs HTTPX, Pydantic v2 and Tenacity with the package.
+
+```bash
+python -m pip install python-apicall
+```
+
+For a fresh virtual environment or a local wheel, see the [installation guide](https://groshevpavel.github.io/python_apicall/getting-started/installation/).
+If you're upgrading from `0.0.1`, review the [API changes in 0.1.0](https://github.com/groshevpavel/python_apicall/blob/main/CHANGELOG.md).
+
+## Load orders
 
 ```python
 from pydantic import BaseModel
@@ -30,8 +45,7 @@ of a service and call `await client.close()` at shutdown.
 
 ## Try it locally
 
-Release candidate `0.1.0rc1` requires Python 3.11 or later, HTTPX, Pydantic v2
-and Tenacity. From a checkout, use [uv](https://docs.astral.sh/uv/) to run a
+From a checkout, use [uv](https://docs.astral.sh/uv/) to run a
 complete REST and GraphQL example against an in-memory service.
 
 ```bash
@@ -40,10 +54,6 @@ uv run python examples/quickstart.py
 ```
 
 The script prints `REST and GraphQL returned order 042`. No API key is required.
-To use the package in another project, follow the [installation guide](https://groshevpavel.github.io/python_apicall/getting-started/installation/).
-You can build a local wheel now. Once the candidate is available on TestPyPI,
-install its dependencies from PyPI and only the candidate from TestPyPI.
-The distribution is `python-apicall` and the import is `api_call`.
 
 ## Documentation
 
@@ -65,5 +75,5 @@ or streams. See the [limitations](https://groshevpavel.github.io/python_apicall/
 
 ## Project
 
-[Migration from 0.0.1](https://github.com/groshevpavel/python_apicall/blob/main/CHANGELOG.md) · [Contributing](https://github.com/groshevpavel/python_apicall/blob/main/CONTRIBUTING.md) ·
+[Contributing](https://github.com/groshevpavel/python_apicall/blob/main/CONTRIBUTING.md) ·
 [Architecture](https://github.com/groshevpavel/python_apicall/blob/main/CONTEXT.md) · [Security](https://github.com/groshevpavel/python_apicall/blob/main/SECURITY.md) · [MIT license](https://github.com/groshevpavel/python_apicall/blob/main/LICENSE)

@@ -3,22 +3,34 @@
 Use Python 3.11 or later. The distribution is called **python-apicall**.
 The import is `api_call`. The library requires HTTPX, Pydantic v2 and Tenacity.
 
-## Try the release candidate
+## Install from PyPI
 
-Once `0.1.0rc1` is available on TestPyPI, activate a fresh virtual environment
-outside the checkout. Install the dependencies from PyPI first, then fetch
-only the candidate wheel from TestPyPI.
+Create a fresh virtual environment outside the checkout and activate it.
+
+=== "macOS and Linux"
+
+    ```bash
+    python3 -m venv .venv
+    source .venv/bin/activate
+    ```
+
+=== "Windows PowerShell"
+
+    ```powershell
+    py -m venv .venv
+    .\.venv\Scripts\Activate.ps1
+    ```
+
+Install the package and check the dependencies and imported version.
 
 ```bash
-python -m pip install --index-url https://pypi.org/simple/ \
-    "httpx>=0.28.1,<1" "pydantic>=2,<3" "tenacity>=9.2.1,<10"
-python -m pip install --no-deps --only-binary=:all: \
-    --index-url https://test.pypi.org/simple/ python-apicall==0.1.0rc1
+python -m pip install python-apicall
 python -m pip check
 python -c "import api_call; print(api_call.__version__)"
 ```
 
-The last command should print `0.1.0rc1`.
+The last command prints the installed version. To match this guide exactly,
+use `python -m pip install python-apicall==0.1.0`.
 
 ## Work from a checkout
 
@@ -30,7 +42,7 @@ uv sync --locked
 uv run python -c "import api_call; print(api_call.__version__)"
 ```
 
-The version should read `0.1.0rc1`. Try the [quick start](quickstart.md)
+The version should read `0.1.0`. Try the [quick start](quickstart.md)
 from the same directory.
 
 ## Install into an existing application
@@ -41,13 +53,13 @@ virtual environment, supply the path to the resulting file.
 === "pip"
 
     ```bash
-    python -m pip install /path/to/dist/python_apicall-0.1.0rc1-py3-none-any.whl
+    python -m pip install /path/to/dist/python_apicall-0.1.0-py3-none-any.whl
     ```
 
 === "uv"
 
     ```bash
-    uv pip install /path/to/dist/python_apicall-0.1.0rc1-py3-none-any.whl
+    uv pip install /path/to/dist/python_apicall-0.1.0-py3-none-any.whl
     ```
 
 The wheel contains the library and type information. The examples, test suite
