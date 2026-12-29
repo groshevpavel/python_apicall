@@ -1,8 +1,8 @@
 # Changelog
 
-## Unreleased · 0.1.0.dev0
+## 0.1.0rc1
 
-The development version introduces a new public API for Python 3.11 and later.
+The first release candidate introduces a new public API for Python 3.11 and later.
 
 - Define reusable operations with HTTP method factories and GraphQL documents or builders.
 - Pass short keyword arguments or build a single request one step at a time.

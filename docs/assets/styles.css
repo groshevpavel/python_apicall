@@ -54,7 +54,7 @@ body[data-md-color-scheme] {
   .md-header__inner { min-height: 3.25rem; }
   .md-header__title { margin-left: .1rem !important; }
   .md-header__topic:first-child .md-ellipsis::after {
-    content: "0.1.0.dev0";
+    content: "0.1.0rc1";
     display: inline-block;
     vertical-align: middle;
     margin-left: .65rem;

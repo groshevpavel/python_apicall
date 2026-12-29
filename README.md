@@ -30,8 +30,8 @@ of a service and call `await client.close()` at shutdown.
 
 ## Try it locally
 
-The development version requires Python 3.11 or later, HTTPX, Pydantic v2 and
-Tenacity. From a checkout, use [uv](https://docs.astral.sh/uv/) to run a
+Release candidate `0.1.0rc1` requires Python 3.11 or later, HTTPX, Pydantic v2
+and Tenacity. From a checkout, use [uv](https://docs.astral.sh/uv/) to run a
 complete REST and GraphQL example against an in-memory service.
 
 ```bash
@@ -40,7 +40,9 @@ uv run python examples/quickstart.py
 ```
 
 The script prints `REST and GraphQL returned order 042`. No API key is required.
-To use the package in another project, follow the [wheel installation guide](https://groshevpavel.github.io/python_apicall/getting-started/installation/).
+To use the package in another project, follow the [installation guide](https://groshevpavel.github.io/python_apicall/getting-started/installation/).
+You can build a local wheel now. Once the candidate is available on TestPyPI,
+install its dependencies from PyPI and only the candidate from TestPyPI.
 The distribution is `python-apicall` and the import is `api_call`.
 
 ## Documentation
