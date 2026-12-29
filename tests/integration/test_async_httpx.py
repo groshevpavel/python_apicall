@@ -1,129 +1,153 @@
 import httpx
 import pytest
 
-from apicall import AsyncApiCall, AsyncHttpClient
+from api_call import ApiClient, RequestSpec, RetryPolicy
+from api_call.processors import after
 
 
-@pytest.mark.anyio
-async def test_client_auth_is_used_when_call_does_not_override_it() -> None:
-    authorization: str | None = None
+pytestmark = pytest.mark.anyio
+URL = "https://example.test"
 
-    def transport(request: httpx.Request) -> httpx.Response:
-        nonlocal authorization
-        authorization = request.headers.get("authorization")
-        return httpx.Response(200, request=request)
 
-    async with AsyncHttpClient(
-        "https://example.test",
-        login="user",
-        password="secret",
-        transport=httpx.MockTransport(transport),
+async def test_auth_headers_timeout_precedence() -> None:
+    """
+    Проверяет три уровня настроек и отсутствие повторов заголовка.
+    """
+
+    seen: list[httpx.Request] = []
+
+    def record(request: httpx.Request) -> httpx.Response:
+        """
+        Сохраняет готовый запрос.
+        """
+
+        seen.append(request)
+        return httpx.Response(status_code=200)
+
+    headers = {"Accept": "op"}
+    timeout = httpx.Timeout(timeout=2)
+    async with ApiClient(
+        base_url=URL,
+        headers={"Accept": "client"},
+        auth=("user", "secret"),
+        transport=httpx.MockTransport(handler=record),
     ) as client:
-        await client.call()
+        get = client.get(
+            headers=headers,
+            timeout=timeout,
+        )
+        headers["Accept"] = "changed"
+        timeout.read = 7
+        await get()
+        await get().headers(accept="call").auth(None).timeout(3)
+        await client.get()()
+        await client.get(auth=None).auth(("a", "b"))
 
-    assert authorization == "Basic dXNlcjpzZWNyZXQ="
+    first, second, third, fourth = seen
+    assert first.headers["Authorization"] == "Basic dXNlcjpzZWNyZXQ="
+    assert first.headers.get_list(key="accept") == ["op"]
+    assert first.extensions["timeout"]["read"] == 2
+    assert "authorization" not in second.headers
+    assert second.headers.get_list(key="accept") == ["call"]
+    assert second.extensions["timeout"]["read"] == 3
+    assert third.headers.get_list(key="accept") == ["client"]
+    assert third.extensions["timeout"]["read"] == 60
+    assert fourth.headers["Authorization"] == "Basic YTpi"
 
 
-def test_async_client_rejects_synchronous_context_management() -> None:
-    client = AsyncHttpClient("https://example.test")
-
-    with pytest.raises(TypeError, match="async with"):
-        with client:
-            pass
-
-
-@pytest.mark.anyio
 async def test_async_processors_run_in_declared_order() -> None:
+    """
+    Подготовка и разбор выполняются по одному разу за две попытки GET.
+    """
+
     events: list[str] = []
 
-    def transport(request: httpx.Request) -> httpx.Response:
-        events.append("request")
-        return httpx.Response(200, request=request)
+    class Prepare:
+        """
+        Возвращает локальный запрос после асинхронного шага.
+        """
 
-    async def first(params, handler):
-        events.append("first_before")
-        response = await handler(params)
-        events.append("first_after")
-        return response
+        def __init__(
+            self,
+            name: str,
+            /,
+        ) -> None:
+            """
+            Запоминает только метку шага.
+            """
 
-    async def second(params, handler):
-        events.append("second_before")
-        response = await handler(params)
-        events.append("second_after")
-        return response
+            self.name = name
 
-    async with AsyncHttpClient(
-        "https://example.test",
-        transport=httpx.MockTransport(transport),
-    ) as client:
-        api_call = AsyncApiCall(
-            client,
-            path="/reports",
-            preprocessors=[first],
-            postprocessors=[second],
+        async def __call__(
+            self,
+            request: RequestSpec,
+            /,
+        ) -> RequestSpec:
+            """
+            Фиксирует порядок вызова.
+            """
+
+            events.append(self.name)
+            return request
+
+    def respond(request: httpx.Request) -> httpx.Response:
+        """
+        Сначала отказывает, затем возвращает данные.
+        """
+
+        assert request.method == "GET"
+        code = 200 if "503" in events else 503
+        events.append(str(code))
+        return httpx.Response(
+            status_code=code,
+            json={"id": 42},
         )
-        await api_call()
 
-    assert events == [
-        "first_before",
-        "second_before",
-        "request",
-        "second_after",
-        "first_after",
-    ]
+    async def decode(response: httpx.Response) -> object:
+        """
+        Декодирует итоговый ответ асинхронным процессором.
+        """
 
+        events.append("decode")
+        return after.json(response)
 
-@pytest.mark.anyio
-async def test_path_parameters_are_available_for_repeated_handler_calls() -> None:
-    urls: list[str] = []
+    def convert(data: object) -> int:
+        """
+        Проверяет тип входа после асинхронного шага.
+        """
 
-    def transport(request: httpx.Request) -> httpx.Response:
-        urls.append(str(request.url))
-        return httpx.Response(200, request=request)
+        events.append("convert")
+        assert data == {"id": 42}
+        return 42
 
-    async def call_twice(params, handler):
-        await handler(params)
-        return await handler(params)
-
-    async with AsyncHttpClient(
-        "https://example.test",
-        transport=httpx.MockTransport(transport),
+    async with ApiClient(
+        base_url=URL,
+        preprocessors=(Prepare("client"),),
+        retry=RetryPolicy(max_attempts=2),
+        transport=httpx.MockTransport(handler=respond),
     ) as client:
-        api_call = AsyncApiCall(
-            client,
-            path="/reports/{report_id}",
-            preprocessors=[call_twice],
+        get = (
+            client.get(
+                preprocessors=(Prepare("factory"),),
+                postprocessors=(after.raise_for_status,),
+            )
+            .preprocessors(Prepare("operation"))
+            .postprocessors(decode)
         )
-        await api_call(path_params={"report_id": 42})
-
-    assert urls == [
-        "https://example.test/reports/42",
-        "https://example.test/reports/42",
-    ]
-
-
-@pytest.mark.anyio
-async def test_per_call_header_overrides_are_case_insensitive() -> None:
-    authorization_values: list[str] = []
-
-    def transport(request: httpx.Request) -> httpx.Response:
-        authorization_values.extend(request.headers.get_list("authorization"))
-        return httpx.Response(200, request=request)
-
-    async with AsyncHttpClient(
-        "https://example.test",
-        transport=httpx.MockTransport(transport),
-    ) as client:
-        api_call = AsyncApiCall(client, path="/reports", headers={"Authorization": "base"})
-        await api_call(headers={"authorization": "override"})
-
-    assert authorization_values == ["override"]
-
-
-@pytest.mark.anyio
-async def test_data_and_json_conflict_is_a_value_error() -> None:
-    async with AsyncHttpClient("https://example.test") as client:
-        api_call = AsyncApiCall(client, path="/reports")
-
-        with pytest.raises(ValueError, match="data.*json"):
-            await api_call(data={"raw": "value"}, json={"report": 1})
+        pending = get().preprocessors(Prepare("call")).postprocessors(convert)
+        assert events == []
+        assert await pending == 42
+        assert events == [
+            "client",
+            "factory",
+            "operation",
+            "call",
+            "503",
+            "200",
+            "decode",
+            "convert",
+        ]
+        events.clear()
+        assert await get() == {"id": 42}
+        assert "call" not in events
+        assert "convert" not in events

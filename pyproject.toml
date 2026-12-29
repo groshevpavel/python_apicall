@@ -1,21 +1,43 @@
 [project]
-name = "apicall"
-description = "Convinient way to one line call of remote APIs"
+name = "python-apicall"
+description = "Reusable asynchronous REST and GraphQL operations for HTTPX"
 readme = "README.md"
 requires-python = ">=3.11"
-keywords = ["API", 'httpx', 'remote api']
-license = {text = "MIT License"}
+keywords = ["asyncio", "httpx", "rest", "graphql", "pydantic"]
+license = "MIT"
 dynamic = ["version"]
 dependencies = [
-    "httpx>=0.28.1",
+    "httpx>=0.28.1,<1",
+    "pydantic>=2,<3",
+    "tenacity>=9.2.1,<10",
 ]
 
+[project.urls]
+Documentation = "https://groshevpavel.github.io/python_apicall/"
+Repository = "https://github.com/groshevpavel/python_apicall"
+Issues = "https://github.com/groshevpavel/python_apicall/issues"
+Changelog = "https://github.com/groshevpavel/python_apicall/blob/main/CHANGELOG.md"
+
+[dependency-groups]
+dev = ["pytest>=8", "coverage>=7", "ruff>=0.11", "mypy>=1.14"]
+docs = ["zensical>=0.1.8,<0.2", "mkdocstrings-python>=2.0.12,<3"]
+
+[tool.uv]
+default-groups = ["dev", "docs"]
+
 [build-system]
-requires = ["setuptools"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
+[tool.setuptools.packages.find]
+include = ["api_call", "api_call.*"]
+namespaces = false
+
+[tool.setuptools.package-data]
+api_call = ["py.typed"]
+
 [tool.setuptools.dynamic]
-version = {attr = "apicall.__version__"}  # any module attribute compatible with ast.literal_eval
+version = {attr = "api_call.__version__"}
 
 [tool.mypy]
 strict = true

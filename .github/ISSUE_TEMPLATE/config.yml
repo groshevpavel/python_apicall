@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Security reports
+    url: https://github.com/groshevpavel/python_apicall/blob/main/SECURITY.md
+    about: Read the private reporting instructions before sharing vulnerability details.
+  - name: Documentation and recipes
+    url: https://groshevpavel.github.io/python_apicall/
+    about: Find examples, request options and the API reference.

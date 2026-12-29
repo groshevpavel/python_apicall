@@ -1,0 +1,118 @@
+[project]
+site_name = "python-apicall"
+site_description = "Define reusable async REST and GraphQL operations in Python with HTTPX, Pydantic and Tenacity."
+site_url = "https://groshevpavel.github.io/python_apicall/"
+repo_url = "https://github.com/groshevpavel/python_apicall"
+repo_name = "GitHub"
+copyright = "© 2026 python-apicall contributors"
+extra_css = ["assets/styles.css"]
+nav = [
+  { "Getting started" = [
+    { "Overview" = "index.md" },
+    { "Installation" = "getting-started/installation.md" },
+    { "Quick start" = "getting-started/quickstart.md" },
+    { "Why python-apicall?" = "getting-started/why.md" },
+  ] },
+  { "User guide" = [
+    { "Client configuration" = "guide/client.md" },
+    { "REST operations" = "guide/rest.md" },
+    { "GraphQL operations" = "guide/graphql.md" },
+    { "Request builder" = "guide/builder.md" },
+    { "Authentication" = "guide/authentication.md" },
+    { "Processors" = "guide/processors.md" },
+    { "Custom processors" = "guide/custom-processors.md" },
+    { "Pydantic models" = "guide/pydantic.md" },
+    { "Retries" = "guide/retries.md" },
+    { "Timeouts" = "guide/timeouts.md" },
+    { "Error handling" = "guide/errors.md" },
+    { "Client lifecycle" = "guide/lifecycle.md" },
+  ] },
+  { "Cookbook" = [
+    { "Pagination" = "cookbook/pagination.md" },
+    { "Token refresh" = "cookbook/token-refresh.md" },
+    { "File uploads" = "cookbook/uploads.md" },
+    { "Concurrent requests" = "cookbook/concurrency.md" },
+    { "FastAPI" = "cookbook/fastapi.md" },
+    { "GraphQL builders" = "cookbook/graphql-builders.md" },
+    { "Testing" = "cookbook/testing.md" },
+  ] },
+  { "API reference" = [
+    { "ApiClient" = "reference/client.md" },
+    { "REST operations" = "reference/rest.md" },
+    { "PendingCall" = "reference/pending.md" },
+    { "GraphQL" = "reference/graphql.md" },
+    { "Processors" = "reference/processors.md" },
+    { "RetryPolicy" = "reference/retry.md" },
+    { "Exceptions" = "reference/exceptions.md" },
+  ] },
+  { "Advanced" = [
+    { "Architecture" = "advanced/architecture.md" },
+    { "Request lifecycle" = "advanced/lifecycle.md" },
+    { "Performance" = "advanced/performance.md" },
+    { "Limitations" = "advanced/limitations.md" },
+  ] },
+  { "Project" = [
+    { "FAQ" = "project/faq.md" },
+    { "Changelog" = "project/changelog.md" },
+    { "Contributing" = "project/contributing.md" },
+    { "Security" = "project/security.md" },
+    { "License" = "project/license.md" },
+  ] },
+]
+
+[project.theme]
+custom_dir = "overrides"
+language = "en"
+logo = "assets/logo.svg"
+favicon = "assets/logo.svg"
+font = false
+features = [
+  "content.code.copy", "content.tabs.link", "navigation.footer",
+  "navigation.path", "navigation.sections", "navigation.top",
+  "navigation.tracking", "search.highlight", "toc.follow",
+]
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: light)"
+scheme = "default"
+toggle.icon = "lucide/moon"
+toggle.name = "Switch to dark mode"
+
+[[project.theme.palette]]
+media = "(prefers-color-scheme: dark)"
+scheme = "slate"
+toggle.icon = "lucide/sun"
+toggle.name = "Switch to light mode"
+
+[project.markdown_extensions]
+admonition = {}
+attr_list = {}
+def_list = {}
+md_in_html = {}
+toc.permalink = true
+pymdownx.details = {}
+pymdownx.highlight.anchor_linenums = true
+pymdownx.highlight.pygments_lang_class = true
+pymdownx.inlinehilite = {}
+pymdownx.snippets.base_path = ["."]
+pymdownx.snippets.check_paths = true
+pymdownx.snippets.dedent_subsections = true
+pymdownx.superfences.custom_fences = [
+  { name = "mermaid", class = "mermaid", format = "pymdownx.superfences.fence_code_format" },
+]
+pymdownx.tabbed.alternate_style = true
+
+[project.plugins.mkdocstrings.handlers.python]
+paths = ["."]
+
+[project.plugins.mkdocstrings.handlers.python.options]
+show_root_heading = true
+show_root_full_path = false
+show_source = false
+show_overloads = false
+show_bases = false
+show_signature_annotations = true
+merge_init_into_class = true
+separate_signature = true
+line_length = 70
+heading_level = 2

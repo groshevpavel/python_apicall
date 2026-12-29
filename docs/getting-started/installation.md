@@ -1,0 +1,46 @@
+# Installation
+
+Use Python 3.11 or later. The distribution is called **python-apicall**.
+The import is `api_call`. HTTPX, Pydantic v2 and Tenacity install with the library.
+
+## Work from a checkout
+
+This site describes the development version. From the repository root,
+use [uv](https://docs.astral.sh/uv/) to create a virtual environment and
+install the locked dependencies.
+
+```bash
+uv sync --locked
+uv run python -c "import api_call; print(api_call.__version__)"
+```
+
+The version should read `0.1.0.dev0`. Try the [quick start](quickstart.md)
+from the same directory.
+
+## Install into an existing application
+
+Build a wheel in the checkout with `uv build --wheel`. In your application's
+virtual environment, supply the path to the resulting file.
+
+=== "pip"
+
+    ```bash
+    python -m pip install /path/to/dist/python_apicall-0.1.0.dev0-py3-none-any.whl
+    ```
+
+=== "uv"
+
+    ```bash
+    uv pip install /path/to/dist/python_apicall-0.1.0.dev0-py3-none-any.whl
+    ```
+
+The wheel contains the library and type information. The examples, test suite
+and documentation tools stay in the checkout.
+
+## Check compatibility
+
+- Projects pinned to Pydantic v1 need to upgrade before installing this version.
+- [Text GraphQL operations](../guide/graphql.md) work with the standard install.
+  A [query builder](../cookbook/graphql-builders.md) is supplied by the application.
+- Upgrading from `0.0.1` requires changing imports and operation definitions.
+  See the [migration notes](../project/changelog.md).

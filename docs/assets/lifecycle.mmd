@@ -1,0 +1,9 @@
+flowchart TD
+    Start("Prepare the request once") --> Send("Send through HTTPX")
+    Send --> Check{"Retry allowed?"}
+    Check -->|Yes| Wait("Wait within budget")
+    Wait -->|Time left| Send
+    Wait -->|Expired| Final("Use the last outcome")
+    Check -->|No| Final
+    Final -->|Response| Process("Process the result once")
+    Final -->|Transport failure| Raise("Raise the exception")

@@ -1,6 +1,18 @@
-# Technical Debt
+# Technical debt
 
-| ID | Component | Priority | Description | Proposed Solution | Risk | Status |
-|----|-----------|----------|-------------|-------------------|------|--------|
-| TD-001 | Tooling | LOW | Test, lint, and type-check tools are not declared in a project dependency group; CI installs them ephemerally with `uv run --with`. | Add a locked development dependency group after approval of the supported tool versions. | Local and CI commands can resolve different tool versions. | planned |
-| TD-002 | RetryPolicy | MEDIUM | Retrying an idempotent request with a one-shot streaming body may not be safe because the body cannot be replayed. | Detect non-replayable request bodies or require a replayable body factory for retries. | A retry can send an incomplete or empty body. | open |
+| ID | Component | Priority | Issue | Resolution | Risk | Status |
+|----|-----------|----------|-------|------------|------|--------|
+| TD-001 | Tooling | LOW | Each run installed development tools on demand. | The `dev` group in `pyproject.toml` lists the tools, and `uv.lock` pins their versions. | Local and CI checks could produce different results. | resolved |
+| TD-002 | RetryPolicy | MEDIUM | A retry could read a single-use stream twice. | Requests with files or streams bypass the retry loop. | A retry could send an incomplete or empty body. | resolved |
+
+## Verification
+
+- **TD-001.** [CI](.github/workflows/ci.yml) runs `uv sync --locked` and
+  invokes Ruff, mypy, and pytest with `--no-sync`. The separate wheel
+  consumer check installs mypy in its own environment.
+- **TD-002.** [Transport](api_call/_transport.py) tells
+  [send_with_retry](api_call/_retry.py) whether the request body can be
+  replayed. The [retry tests](tests/integration/test_retries.py) cover
+  streaming PUT requests and Tenacity's `TryAgain` exception. The
+  [branching tests](tests/integration/test_fluent.py) verify that two
+  branches cannot consume the same stream twice.

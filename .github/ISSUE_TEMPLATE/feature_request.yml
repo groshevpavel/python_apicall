@@ -1,0 +1,26 @@
+name: Feature request
+description: Suggest an improvement to an API integration workflow.
+title: "[Feature] "
+body:
+  - type: markdown
+    attributes:
+      value: Use a fictional API and remove credentials and personal information.
+  - type: textarea
+    id: problem
+    attributes:
+      label: What are you trying to do?
+      description: Describe the upstream API and what makes the current approach difficult.
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: How would you like to call the API?
+      description: A short Python example showing the request and expected result is helpful.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Have you tried a processor, request builder or custom transport?
