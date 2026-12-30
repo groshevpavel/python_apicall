@@ -6,6 +6,7 @@ from dataclasses import dataclass, field
 
 import httpx
 
+from . import _messages
 from ._graphql import (
     GRAPHQL_HEADERS,
     PayloadProvider,
@@ -208,13 +209,13 @@ class Operation:
                 preparing=True,
             )
             if not isinstance(prepared, RequestSpec):
-                raise TypeError("A preprocessor must return RequestSpec")
+                raise TypeError(_messages.INVALID_PREPROCESSOR_RESULT)
             if (
                 prepared.method != self.method
                 or prepared.path != path
                 or prepared.is_graphql is not self.graphql
             ):
-                raise ValueError("A preprocessor changed the target")
+                raise ValueError(_messages.TARGET_CHANGED)
             if original is not None:
                 check_headers(
                     headers=prepared.headers,
@@ -222,7 +223,7 @@ class Operation:
                 )
                 prepared.headers.update(headers=GRAPHQL_HEADERS)
                 if prepared.params or encode_json(prepared.json) != original:
-                    raise ValueError("A preprocessor changed GraphQL data")
+                    raise ValueError(_messages.GRAPHQL_DATA_CHANGED)
 
             policy = inputs.retry
             if isinstance(policy, Unset):

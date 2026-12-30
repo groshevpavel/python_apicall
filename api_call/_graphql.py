@@ -7,6 +7,7 @@ from typing import NotRequired, Protocol, TypedDict, cast
 
 import httpx
 
+from . import _messages
 from ._response import (
     ApiError,
     GraphQLIssue,
@@ -21,7 +22,6 @@ GRAPHQL_HEADERS = {
     "Content-Type": "application/json",
     "Accept": f"{_MEDIA_TYPE}, application/json;q=0.9",
 }
-_INVALID_PAYLOAD = "Invalid GraphQL request body"
 
 
 class PayloadProvider(Protocol):
@@ -58,14 +58,14 @@ def check_headers(
     """
 
     if not isinstance(headers, httpx.Headers):
-        raise ValueError("Expected HTTPX headers for GraphQL")
+        raise ValueError(_messages.INVALID_GRAPHQL_HEADERS)
 
     for name, expected in GRAPHQL_HEADERS.items():
         values = headers.get_list(key=name)
         if not values and not required:
             continue
         if len(values) != 1 or values[0].strip() != expected:
-            raise ValueError(f"Invalid GraphQL header {name}")
+            raise ValueError(_messages.invalid_graphql_header(name=name))
 
 
 def _builder_payload(
@@ -79,31 +79,31 @@ def _builder_payload(
     request = build(**fields)
     if iscoroutine(object=request):
         request.close()
-        raise ValueError("Expected a synchronous GraphQL builder")
+        raise ValueError(_messages.ASYNC_GRAPHQL_BUILDER)
 
     supplied = getattr(request, "payload", None)
     if not isinstance(supplied, Mapping):
-        raise ValueError(_INVALID_PAYLOAD)
+        raise ValueError(_messages.INVALID_GRAPHQL_PAYLOAD)
 
     payload = dict(supplied)
     if payload.keys() - {"query", "operationName", "variables"}:
-        raise ValueError(_INVALID_PAYLOAD)
+        raise ValueError(_messages.INVALID_GRAPHQL_PAYLOAD)
 
     query = payload.get("query")
     if not isinstance(query, str) or not query.strip():
-        raise ValueError(_INVALID_PAYLOAD)
+        raise ValueError(_messages.INVALID_GRAPHQL_PAYLOAD)
 
     result = _Payload(query=query)
     if "operationName" in payload:
         name = payload["operationName"]
         if not isinstance(name, str) or not name.strip():
-            raise ValueError(_INVALID_PAYLOAD)
+            raise ValueError(_messages.INVALID_GRAPHQL_PAYLOAD)
         result["operationName"] = name
 
     if "variables" in payload:
         variables = payload["variables"]
         if not isinstance(variables, Mapping):
-            raise ValueError(_INVALID_PAYLOAD)
+            raise ValueError(_messages.INVALID_GRAPHQL_PAYLOAD)
         result["variables"] = deepcopy(x=dict(variables))
 
     return result
@@ -126,7 +126,7 @@ def make_payload(
             fields=fields if fields is not None else {},
         )
     if document is None:
-        raise ValueError(_INVALID_PAYLOAD)
+        raise ValueError(_messages.INVALID_GRAPHQL_PAYLOAD)
 
     payload = _Payload(query=document)
     if operation_name is not None:

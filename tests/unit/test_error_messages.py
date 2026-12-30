@@ -1,15 +1,15 @@
-"""Английские сообщения об ошибках в публичном API."""
+"""Public error messages and redaction of request data."""
 
 import asyncio
 
 from collections.abc import AsyncIterator
 from types import SimpleNamespace
-from unittest.mock import Mock
+from unittest.mock import AsyncMock, Mock
 
 import httpx
 import pytest
 
-from api_call import ApiClient, RequestSpec
+from api_call import ApiClient, RequestSpec, _messages
 from api_call.processors import after
 
 
@@ -39,7 +39,23 @@ async def test_invalid_graphql_payload(client: ApiClient) -> None:
     query = client.graphql(build=lambda: invalid)
     with pytest.raises(expected_exception=ValueError) as error:
         await query()
-    assert error.value.args == ("Invalid GraphQL request body",)
+    assert error.value.args == (_messages.INVALID_GRAPHQL_PAYLOAD,)
+    assert PRIVATE not in str(object=error.value)
+
+
+@pytest.mark.anyio
+async def test_async_builder_rejected_at_registration(
+    client: ApiClient,
+) -> None:
+    """
+    Reject an async builder at registration without calling it.
+    """
+
+    build = AsyncMock()
+    with pytest.raises(expected_exception=ValueError) as error:
+        client.graphql(build=build)
+    build.assert_not_called()
+    assert error.value.args == (_messages.ASYNC_GRAPHQL_BUILDER,)
 
 
 @pytest.mark.anyio
@@ -53,7 +69,7 @@ async def test_builder_returning_a_coroutine(client: ApiClient) -> None:
     with pytest.raises(expected_exception=ValueError) as error:
         await query()
     build.assert_called_once_with()
-    assert error.value.args == ("Expected a synchronous GraphQL builder",)
+    assert error.value.args == (_messages.ASYNC_GRAPHQL_BUILDER,)
 
 
 @pytest.mark.anyio
@@ -80,7 +96,8 @@ async def test_invalid_graphql_headers(
     query = client.graphql(document="{ orders }").before(replace_headers)
     with pytest.raises(expected_exception=ValueError) as error:
         await query()
-    assert error.value.args == ("Expected HTTPX headers for GraphQL",)
+    assert error.value.args == (_messages.INVALID_GRAPHQL_HEADERS,)
+    assert PRIVATE not in str(object=error.value)
 
 
 @pytest.mark.anyio
@@ -99,7 +116,9 @@ async def test_reserved_graphql_header(
     query = client.graphql(document="{ orders }")
     with pytest.raises(expected_exception=ValueError) as error:
         await query.headers({name: PRIVATE})
-    assert error.value.args == (f"Invalid GraphQL header {name}",)
+    assert error.value.args == (_messages.invalid_graphql_header(name=name),)
+    assert name in str(object=error.value)
+    assert PRIVATE not in str(object=error.value)
 
 
 @pytest.mark.anyio
@@ -110,14 +129,15 @@ async def test_invalid_json_value(client: ApiClient) -> None:
 
     with pytest.raises(expected_exception=ValueError) as error:
         await client.post().body({PRIVATE: b"bytes"})
-    assert error.value.args == ("Invalid JSON value",)
+    assert error.value.args == (_messages.INVALID_JSON,)
+    assert PRIVATE not in str(object=error.value)
 
 
 @pytest.mark.parametrize(
     argnames=("value", "kind", "message"),
     argvalues=(
-        ([PRIVATE], TypeError, "Expected a mapping for field selection"),
-        ({"other": PRIVATE}, KeyError, "Missing field"),
+        ([PRIVATE], TypeError, _messages.EXPECTED_FIELD_MAPPING),
+        ({"other": PRIVATE}, KeyError, _messages.MISSING_FIELD),
     ),
 )
 def test_pick_errors(
@@ -132,3 +152,4 @@ def test_pick_errors(
     with pytest.raises(expected_exception=kind) as error:
         after.pick(PRIVATE)(value)
     assert error.value.args == (message,)
+    assert PRIVATE not in str(object=error.value)

@@ -10,6 +10,7 @@ from http.cookiejar import CookieJar, DefaultCookiePolicy
 
 import httpx
 
+from . import _messages
 from ._request import prepare_request
 from ._retry import Retry, send_with_retry
 from ._types import RequestSpec
@@ -42,7 +43,7 @@ class Transport:
         """
 
         if not isinstance(verify_ssl, bool | ssl.SSLContext):
-            raise TypeError("Expected a boolean or SSLContext")
+            raise TypeError(_messages.INVALID_SSL_CONTEXT)
 
         self._base = base_url
         self._verify = verify_ssl
@@ -68,7 +69,7 @@ class Transport:
         """
 
         if self.is_closed:
-            raise RuntimeError("API client is closed")
+            raise RuntimeError(_messages.CLIENT_CLOSED)
 
     def _bind(self) -> None:
         """
@@ -79,7 +80,7 @@ class Transport:
         if self._loop is None:
             self._loop = loop
         elif self._loop is not loop:
-            raise RuntimeError("API client belongs to another event loop")
+            raise RuntimeError(_messages.WRONG_EVENT_LOOP)
 
     @asynccontextmanager
     async def active(self) -> AsyncIterator[None]:
@@ -190,7 +191,7 @@ class Transport:
 
         self._bind()
         if not self._active.isdisjoint(_CALLS.get()):
-            raise RuntimeError("Cannot close a client from its own call")
+            raise RuntimeError(_messages.CLOSE_DURING_CALL)
 
         if self._closing is None:
             self._closing = asyncio.create_task(coro=self._finish())

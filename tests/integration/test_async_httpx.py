@@ -97,7 +97,7 @@ async def test_async_processors_run_in_declared_order() -> None:
 
         assert request.method == "GET"
         code = 200 if "503" in events else 503
-        events.append(str(code))
+        events.append(str(object=code))
         return httpx.Response(
             status_code=code,
             json={"id": 42},

@@ -117,8 +117,9 @@ external builder. [PayloadProvider](api_call/_graphql.py) defines the builder
 interface. The application chooses the builder. The client validates its
 `.payload` and sends the request.
 
-The [integration test](tests/integration/test_graphqluery.py) is skipped
-unless GraphQLuery is installed separately. To run it on Python 3.12+,
+The [integration test](tests/integration/test_graphqluery.py) uses a local
+orders schema and an HTTPX mock transport. It exercises GraphQLuery's query
+builder and skips when GraphQLuery is absent. To run it on Python 3.12+,
 install a local GraphQLuery 0.3.0 wheel after `uv sync`, then run the test
 without syncing again.
 

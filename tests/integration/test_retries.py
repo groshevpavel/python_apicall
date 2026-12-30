@@ -116,8 +116,8 @@ async def test_no_nested_retry_loop() -> None:
 
 
 @pytest.mark.parametrize(
-    "policy",
-    [
+    argnames="policy",
+    argvalues=[
         None,
         RetryPolicy(),
         RetryPolicy(
@@ -150,8 +150,14 @@ async def test_single_attempt_bypasses_tenacity(
     assert response.text == "busy"
 
 
-@pytest.mark.parametrize("policy", [TWO, template()])
-@pytest.mark.parametrize("status", [408, 429, 500, 502, 503, 504])
+@pytest.mark.parametrize(
+    argnames="policy",
+    argvalues=[TWO, template()],
+)
+@pytest.mark.parametrize(
+    argnames="status",
+    argvalues=[408, 429, 500, 502, 503, 504],
+)
 async def test_temporary_status(
     policy: RetryPolicy | AsyncRetrying,
     status: int,
@@ -169,8 +175,8 @@ async def test_temporary_status(
 
 
 @pytest.mark.parametrize(
-    "error",
-    [
+    argnames="error",
+    argvalues=[
         httpx.ConnectError(message="network"),
         httpx.ConnectTimeout(message="connect"),
         httpx.ReadError(message="connection"),
@@ -193,7 +199,10 @@ async def test_transport_error_then_status_share_limit(
     assert response.text == "busy"
 
 
-@pytest.mark.parametrize("policy", [TWO, template()])
+@pytest.mark.parametrize(
+    argnames="policy",
+    argvalues=[TWO, template()],
+)
 async def test_last_exception_preserved(
     policy: RetryPolicy | AsyncRetrying,
 ) -> None:
@@ -226,8 +235,8 @@ async def test_native_default_predicate_only_retries_exceptions() -> None:
 
 
 @pytest.mark.parametrize(
-    "outcome",
-    [
+    argnames="outcome",
+    argvalues=[
         200,
         404,
         425,
@@ -257,7 +266,10 @@ async def test_no_native_callbacks_for_other_outcomes(
     assert len(service.requests) == 1
 
 
-@pytest.mark.parametrize("policy", [TWO, template()])
+@pytest.mark.parametrize(
+    argnames="policy",
+    argvalues=[TWO, template()],
+)
 async def test_writes_are_sent_once(
     monkeypatch: pytest.MonkeyPatch,
     policy: RetryPolicy | AsyncRetrying,
@@ -344,7 +356,10 @@ class ExplicitRetry(TryAgain):
     """
 
 
-@pytest.mark.parametrize("policy", [TWO, template()])
+@pytest.mark.parametrize(
+    argnames="policy",
+    argvalues=[TWO, template()],
+)
 async def test_try_again_is_never_replayed(
     monkeypatch: pytest.MonkeyPatch,
     policy: RetryPolicy | AsyncRetrying,
@@ -416,7 +431,8 @@ async def test_try_again_is_never_replayed(
 
 
 @pytest.mark.parametrize(
-    "custom", [RetryPolicy(max_attempts=3), template(limit=3)]
+    argnames="custom",
+    argvalues=[RetryPolicy(max_attempts=3), template(limit=3)],
 )
 async def test_branch_precedence_and_independent_attempts(
     custom: RetryPolicy | AsyncRetrying,
@@ -548,8 +564,8 @@ class Clock:
 
 
 @pytest.mark.parametrize(
-    ("header", "delays"),
-    [
+    argnames=("header", "delays"),
+    argvalues=[
         ("5", [5]),
         ("Thu, 01 Jan 1970 00:00:06 GMT", [6]),
         ("Wed, 31 Dec 1969 23:59:59 GMT", [2]),
@@ -620,7 +636,10 @@ async def test_exponential_backoff_then_cap(
     assert clock.delays == [1.25, 2.25, 3]
 
 
-@pytest.mark.parametrize("budget", [0.02, 5])
+@pytest.mark.parametrize(
+    argnames="budget",
+    argvalues=[0.02, 5],
+)
 async def test_retry_after_exceeding_budget(
     monkeypatch: pytest.MonkeyPatch,
     budget: float,
@@ -649,7 +668,10 @@ async def test_retry_after_exceeding_budget(
     assert clock.delays == []
 
 
-@pytest.mark.parametrize("native", [True, False])
+@pytest.mark.parametrize(
+    argnames="native",
+    argvalues=[True, False],
+)
 async def test_expired_after_sleep(
     monkeypatch: pytest.MonkeyPatch,
     native: bool,
@@ -761,8 +783,8 @@ async def test_async_strategies_observe_effective_delay(
 
 
 @pytest.mark.parametrize(
-    ("strategy", "value"),
-    [
+    argnames=("strategy", "value"),
+    argvalues=[
         ("retry", 1),
         ("stop", 0),
         ("wait", -1),
@@ -789,8 +811,14 @@ async def test_strategy_bad_result(
     assert len(service.requests) == 1
 
 
-@pytest.mark.parametrize("stage", ["send", "wait"])
-@pytest.mark.parametrize("policy", [TWO, template()])
+@pytest.mark.parametrize(
+    argnames="stage",
+    argvalues=["send", "wait"],
+)
+@pytest.mark.parametrize(
+    argnames="policy",
+    argvalues=[TWO, template()],
+)
 async def test_cancellation(
     monkeypatch: pytest.MonkeyPatch,
     stage: str,

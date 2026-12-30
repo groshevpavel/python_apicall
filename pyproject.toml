@@ -45,7 +45,7 @@ enable_error_code = ["unused-awaitable"]
 exclude = ["venv", ".venv", "alembic"]
 
 [tool.ruff]
-line-length = 120  # Устанавливаем максимальную длину строки в 120 символов
+line-length = 80
 target-version = "py311"
 exclude = ["venv", ".venv", "alembic"]
 
@@ -58,10 +58,10 @@ select = [
     "B",  # flake8-bugbear
     "C4",  # flake8-comprehensions
     "UP",  # pyupgrade
-    "ARG001", # unused arguments in functions
+    "ARG",  # unused arguments
+    "RUF100",  # unused noqa directives
 ]
 ignore = [
-    "E501",  # line too long, handled by black
     "B008",  # do not perform function calls in argument defaults
     "W191",  # indentation contains tabs
     "B904",  # Allow raising exceptions without from e, for HTTPException
@@ -84,6 +84,8 @@ section-order = [
 keep-runtime-typing = true
 
 [tool.ruff.format]
-quote-style = "double"  # Всегда использовать двойные кавычки
-indent-style = "space"  # Использовать пробелы вместо табов (tab)
-line-ending = "lf"  # Использовать Unix-стиль переносов строк
+# Markdown code blocks can contain Zensical snippet directives such as --8<--.
+exclude = ["*.md"]
+quote-style = "double"
+indent-style = "space"
+line-ending = "lf"

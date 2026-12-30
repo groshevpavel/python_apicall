@@ -8,13 +8,14 @@ from typing import Literal, Never, NotRequired, TypeAlias, TypedDict, cast
 
 import httpx
 
+from . import _messages
+
 
 JsonValue: TypeAlias = (
     str | int | float | bool | None | list["JsonValue"] | dict[str, "JsonValue"]
 )
 GraphQLData: TypeAlias = dict[str, JsonValue]
 ErrorKind: TypeAlias = Literal["http", "decode", "protocol", "graphql"]
-_INVALID_JSON = "Invalid JSON value"
 
 
 class _Location(TypedDict):
@@ -131,13 +132,13 @@ def _check_json(value: object) -> None:
     if isinstance(value, dict):
         for key, item in value.items():
             if not isinstance(key, str):
-                raise ValueError(_INVALID_JSON)
+                raise ValueError(_messages.INVALID_JSON)
             _check_json(value=item)
     elif isinstance(value, list):
         for item in value:
             _check_json(value=item)
     elif not isinstance(value, str | int | float | None):
-        raise ValueError(_INVALID_JSON)
+        raise ValueError(_messages.INVALID_JSON)
 
 
 def encode_json(
@@ -157,7 +158,7 @@ def encode_json(
             separators=(",", ":"),
         ).encode()
     except (ValueError, TypeError, RecursionError, OverflowError):
-        raise ValueError(_INVALID_JSON) from None
+        raise ValueError(_messages.INVALID_JSON) from None
 
 
 def _invalid_constant(_token: str) -> Never:
@@ -165,7 +166,7 @@ def _invalid_constant(_token: str) -> Never:
     Reject NaN and infinity even when the JSON decoder accepts them.
     """
 
-    raise ValueError(_INVALID_JSON)
+    raise ValueError(_messages.INVALID_JSON)
 
 
 def _finite_number(token: str) -> float:
@@ -175,7 +176,7 @@ def _finite_number(token: str) -> float:
 
     value = float(token)
     if not math.isfinite(value):
-        raise ValueError(_INVALID_JSON)
+        raise ValueError(_messages.INVALID_JSON)
 
     return value
 

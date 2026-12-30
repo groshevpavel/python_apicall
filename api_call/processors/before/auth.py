@@ -4,6 +4,7 @@ import inspect
 
 from collections.abc import Awaitable, Callable
 
+from ... import _messages
 from ..._types import RequestSpec
 
 
@@ -19,7 +20,7 @@ def bearer(
     """
 
     if not callable(provider):
-        raise TypeError("Expected a callable token provider")
+        raise TypeError(_messages.INVALID_TOKEN_PROVIDER)
 
     async def authorize(request: RequestSpec) -> RequestSpec:
         """
@@ -27,16 +28,16 @@ def bearer(
         """
 
         if request.auth is not None or "authorization" in request.headers:
-            raise ValueError("Conflicting authorization")
+            raise ValueError(_messages.CONFLICTING_AUTHORIZATION)
 
         value = provider()
-        token = await value if inspect.isawaitable(value) else value
+        token = await value if inspect.isawaitable(object=value) else value
         if not isinstance(token, str) or not token or not token.isascii():
-            raise ValueError("Invalid bearer token")
+            raise ValueError(_messages.INVALID_BEARER_TOKEN)
 
         for char in token:
             if ord(char) <= 32 or ord(char) == 127:
-                raise ValueError("Invalid bearer token")
+                raise ValueError(_messages.INVALID_BEARER_TOKEN)
 
         request.headers["Authorization"] = f"Bearer {token}"
 

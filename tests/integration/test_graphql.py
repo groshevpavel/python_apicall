@@ -68,7 +68,7 @@ async def test_documents_and_builders_send_the_same_post() -> None:
         """
 
         assert request.method == "POST"
-        assert str(request.url) == f"{ENDPOINT}/graphql"
+        assert str(object=request.url) == f"{ENDPOINT}/graphql"
         assert request.headers.get_list(key="accept") == [ACCEPT]
         assert request.headers.get_list(key="content-type") == [
             "application/json"
@@ -273,7 +273,7 @@ async def test_partial_results_stop_strict_processors(
         assert local.value.kind == "graphql"
         assert isinstance(local.value, ApiError)
         assert "marker" not in repr(local.value)
-        assert "marker" not in str(local.value)
+        assert "marker" not in str(object=local.value)
         assert len(responses) == 1
         strict = query.postprocessors(after.graphql.require_data)
         with pytest.raises(expected_exception=GraphQLError) as remote:

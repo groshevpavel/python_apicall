@@ -46,6 +46,6 @@ def request_id(request: RequestSpec) -> RequestSpec:
     """
 
     if "X-Request-ID" not in request.headers:
-        request.headers["X-Request-ID"] = str(uuid4())
+        request.headers["X-Request-ID"] = str(object=uuid4())
 
     return request

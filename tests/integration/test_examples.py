@@ -31,7 +31,7 @@ def test_documentation_example(
 
     script = Path(__file__).resolve().parents[2] / "examples" / f"{name}.py"
     run_path(
-        path_name=str(script),
+        path_name=str(object=script),
         run_name="__main__",
     )
     output = capsys.readouterr()

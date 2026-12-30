@@ -22,7 +22,7 @@ async def test_api_client_builds_api_calls_and_reuses_one_transport() -> None:
         Подтверждает выбор адреса на уровне HTTPX.
         """
 
-        seen_urls.append(str(request.url))
+        seen_urls.append(str(object=request.url))
         return httpx.Response(
             status_code=200,
             json={"report_id": 42},

@@ -10,6 +10,7 @@ from typing import Self, TypedDict, Unpack, overload
 
 import httpx
 
+from . import _messages
 from ._call import ApiCall, GraphQLBuildCall, GraphQLCall, P
 from ._graphql import PayloadProvider, check_headers
 from ._operation import Operation
@@ -219,7 +220,7 @@ class ApiClient:
 
         url, default_name = base_info(base_url)
         if client_name is not None and not client_name.strip():
-            raise ValueError("Expected a non-empty client name")
+            raise ValueError(_messages.INVALID_CLIENT_NAME)
 
         self.client_name = client_name or default_name
         self._headers = sanitize_headers(headers)
@@ -322,7 +323,7 @@ class ApiClient:
         local = sanitize_headers(headers)
         if document is not None or build is not None:
             if placeholders:
-                raise ValueError("Expected a static GraphQL path")
+                raise ValueError(_messages.INVALID_GRAPHQL_PATH)
             check_headers(
                 headers=self._headers,
                 required=False,
@@ -633,20 +634,20 @@ class ApiClient:
 
         if build is None:
             if not isinstance(document, str) or not document.strip():
-                raise ValueError("Expected a non-empty GraphQL document")
+                raise ValueError(_messages.INVALID_GRAPHQL_DOCUMENT)
             if operation_name is not None and (
                 not isinstance(operation_name, str)
                 or not operation_name.strip()
             ):
-                raise ValueError("Expected a non-empty GraphQL operation name")
+                raise ValueError(_messages.INVALID_OPERATION_NAME)
         elif document is not None or operation_name is not None:
-            raise ValueError("Conflicting GraphQL sources")
+            raise ValueError(_messages.CONFLICTING_GRAPHQL_SOURCES)
         elif (
             not callable(build)
             or inspect.iscoroutinefunction(obj=build)
             or inspect.iscoroutinefunction(obj=type(build).__call__)
         ):
-            raise ValueError("Expected a synchronous GraphQL builder")
+            raise ValueError(_messages.ASYNC_GRAPHQL_BUILDER)
 
         operation = self._register(
             method="POST",

@@ -28,6 +28,8 @@ from tenacity import (
     stop_never,
 )
 
+from . import _messages
+
 
 _SAFE_METHODS = frozenset({"GET", "HEAD", "OPTIONS"})
 _ALLOWED_METHODS = _SAFE_METHODS | {"PUT", "DELETE"}
@@ -54,7 +56,7 @@ def _seconds(
         or not isinstance(value, int | float)
         or not 0 <= value <= float_info.max
     ):
-        raise ValueError("Expected a finite non-negative interval")
+        raise ValueError(_messages.INVALID_INTERVAL)
 
     return float(value)
 
@@ -86,7 +88,7 @@ class RetryPolicy:
         """
 
         if type(self.max_attempts) is not int or self.max_attempts < 1:
-            raise ValueError("max_attempts must be a positive integer")
+            raise ValueError(_messages.INVALID_MAX_ATTEMPTS)
 
         for interval in (self.backoff_factor, self.max_backoff, self.jitter):
             _seconds(interval)
@@ -95,7 +97,7 @@ class RetryPolicy:
 
         methods = frozenset(self.retry_methods)
         if not methods <= _ALLOWED_METHODS:
-            raise ValueError("Unsupported retry method")
+            raise ValueError(_messages.UNSUPPORTED_RETRY_METHOD)
 
         object.__setattr__(self, "retry_methods", methods)
 
@@ -140,7 +142,7 @@ def freeze_retry(
     if policy is None or isinstance(policy, RetryPolicy):
         return policy
     if type(policy) is not AsyncRetrying:
-        raise ValueError("Expected RetryPolicy, AsyncRetrying or None")
+        raise ValueError(_messages.INVALID_RETRY_POLICY)
     if (
         policy.sleep is not _DEFAULTS.sleep
         or policy.before is not _DEFAULTS.before
@@ -149,15 +151,15 @@ def freeze_retry(
         or policy.retry_error_callback is not None
         or policy.retry_error_cls is not _DEFAULTS.retry_error_cls
     ):
-        raise ValueError("Unsupported AsyncRetrying callback")
+        raise ValueError(_messages.UNSUPPORTED_RETRY_CALLBACK)
     if not policy.enabled:
         return None
 
     stop = policy.stop
     if isinstance(stop, type(stop_never)) or not callable(stop):
-        raise ValueError("AsyncRetrying requires an explicit stop strategy")
+        raise ValueError(_messages.MISSING_STOP_STRATEGY)
     if not callable(policy.retry) or not callable(policy.wait):
-        raise ValueError("Invalid AsyncRetrying strategy")
+        raise ValueError(_messages.INVALID_RETRY_STRATEGY)
     if (
         policy.retry is retry_never
         or (type(stop) is stop_after_attempt and stop.max_attempt_number <= 1)
@@ -204,7 +206,7 @@ async def _evaluate(
     """
 
     result = strategy(state)
-    if isawaitable(result):
+    if isawaitable(object=result):
         result = await result
 
     return result
@@ -219,7 +221,7 @@ def _decision(
     """
 
     if not isinstance(value, bool):
-        raise ValueError("Expected a boolean from retry or stop")
+        raise ValueError(_messages.INVALID_RETRY_DECISION)
 
     return value
 
@@ -344,6 +346,7 @@ class _Attempts:
         assert state.outcome is not None
         if isinstance(state.outcome.exception(), TryAgain):
             return True
+
         if self.template is not None:
             decision = await _evaluate(
                 strategy=self.template.stop,
@@ -353,6 +356,7 @@ class _Attempts:
                 return True
 
         self.previous = state.outcome
+
         return (
             state.attempt_number >= self.limits.max_attempts
             or state.upcoming_sleep > self.limits.max_backoff
@@ -401,4 +405,5 @@ async def send_with_retry(
         assert attempts.previous is not None
 
     response: httpx.Response = attempts.previous.result()
+
     return response

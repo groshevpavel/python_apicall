@@ -103,7 +103,7 @@ async def test_status_before_json_and_validation(
             await operation()
         assert responses == [error.value.response]
         assert error.value.kind == kind
-        assert "marker" not in str(error.value)
+        assert "marker" not in str(object=error.value)
         assert "marker" not in repr(error.value)
         assert "marker" not in "".join(traceback.format_exception(error.value))
         if status == 200:
@@ -213,7 +213,7 @@ async def test_processors_wrap_all_attempts_once() -> None:
         """
 
         status = next(statuses)
-        events.append(str(status))
+        events.append(str(object=status))
         return httpx.Response(
             status_code=status,
             json={"id": "042"},

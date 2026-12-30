@@ -5,6 +5,7 @@ import inspect
 from collections.abc import Awaitable, Callable, Iterable
 from typing import TypeAlias, TypeVar
 
+from . import _messages
 from ._types import RequestSpec
 
 
@@ -31,11 +32,11 @@ def checked(steps: Iterable[Processor]) -> Pipeline:
             signature = inspect.signature(obj=step)
             signature.bind(object())
         except (ValueError, TypeError):
-            raise TypeError("Expected a single-argument processor") from None
+            raise TypeError(_messages.INVALID_PROCESSOR) from None
 
         for parameter in signature.parameters.values():
             if parameter.kind == inspect.Parameter.VAR_POSITIONAL:
-                raise TypeError("Ambiguous processor signature")
+                raise TypeError(_messages.AMBIGUOUS_PROCESSOR)
 
     return result
 
@@ -52,9 +53,9 @@ async def process(
 
     for step in steps:
         value = step(value)
-        if inspect.isawaitable(value):
+        if inspect.isawaitable(object=value):
             value = await value
         if preparing and not isinstance(value, RequestSpec):
-            raise TypeError("A preprocessor must return RequestSpec")
+            raise TypeError(_messages.INVALID_PREPROCESSOR_RESULT)
 
     return value

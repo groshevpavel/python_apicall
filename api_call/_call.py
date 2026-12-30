@@ -2,6 +2,7 @@
 
 from typing import Generic, ParamSpec, overload
 
+from . import _messages
 from ._pending import BuildChannels, DocumentChannels, PendingCall, RestChannels
 from ._processors import A, AsyncStep, B, Processor, Step, T, U
 
@@ -271,7 +272,7 @@ class GraphQLBuildCall(BuildChannels[T], Generic[T, P]):
         """
 
         if args:
-            raise TypeError("Only named builder arguments are supported")
+            raise TypeError(_messages.POSITIONAL_BUILDER_ARGUMENTS)
 
         return self._branch(self._operation.shortcut(fields))
 

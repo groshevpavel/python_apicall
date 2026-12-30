@@ -39,7 +39,7 @@ async def test_path_and_multiple_query_values() -> None:
             after="right",
         )
         url = response.request.url
-        assert url.raw_path.split(b"?")[0] == (
+        assert url.raw_path.split(sep=b"?")[0] == (
             b"/api/items/a%2Fb%3F%23%25/related/a%2Fb%3F%23%25"
         )
         assert url.params.get_list(key="tag") == ["x", "y"]
@@ -109,7 +109,7 @@ async def test_form_and_multipart() -> None:
         upload = client.post(path="/upload")
         form = await upload.form(name="some text")
         assert form.request.content == b"name=some+text"
-        stream = BytesIO(b"payload")
+        stream = BytesIO(initial_bytes=b"payload")
         response = await upload.files(
             {"file": ("sample.txt", stream, "text/plain")}
         ).form(name="test")
@@ -117,7 +117,7 @@ async def test_form_and_multipart() -> None:
         request = response.request
         mime = request.headers["Content-Type"]
         parsed = BytesParser(policy=policy.default).parsebytes(
-            f"Content-Type: {mime}\r\n\r\n".encode() + request.content
+            text=f"Content-Type: {mime}\r\n\r\n".encode() + request.content
         )
         parts = list(parsed.iter_parts())
         assert len(parts) == 2

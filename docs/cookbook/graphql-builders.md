@@ -36,11 +36,15 @@ Use `.variables(...)` only with a text document.
 ## Use GraphQLuery
 
 An application on Python 3.12+ with GraphQLuery 0.3.0 installed separately
-can pass a configured builder method directly.
+can pass a configured builder method directly. This example uses an
+`orders` query that accepts a page number and page size.
 
 ```python
-profiles = client.graphql(build=builder.profiles)
-page = await profiles(page=1, page_size=10)
+get_orders = client.graphql(build=builder.orders)
+page = await get_orders(
+    page=1,
+    page_size=10,
+)
 data = page.require_data()
 ```
 

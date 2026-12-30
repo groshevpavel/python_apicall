@@ -13,7 +13,10 @@ from tenacity import AsyncRetrying, stop_after_attempt, stop_never
 from api_call import ApiClient, RetryPolicy
 
 
-@pytest.mark.parametrize("attempts", [True, 1.5, 0, -1])
+@pytest.mark.parametrize(
+    argnames="attempts",
+    argvalues=[True, 1.5, 0, -1],
+)
 def test_positive_integer_attempt_limit(attempts: int) -> None:
     """
     Учитывает первую отправку и запрещает дробный или логический лимит.
@@ -23,7 +26,10 @@ def test_positive_integer_attempt_limit(attempts: int) -> None:
         RetryPolicy(max_attempts=attempts)
 
 
-@pytest.mark.parametrize("value", [math.inf, math.nan, -1.0, True, 10**400])
+@pytest.mark.parametrize(
+    argnames="value",
+    argvalues=[math.inf, math.nan, -1.0, True, 10**400],
+)
 def test_finite_duration(value: float) -> None:
     """
     До отправки отклоняет некорректные лимиты времени.
@@ -49,7 +55,10 @@ def test_cannot_retry_cancellation() -> None:
         constructor(retry_exceptions=(BaseException,))
 
 
-@pytest.mark.parametrize("method", ["POST", "PATCH", "PROPFIND"])
+@pytest.mark.parametrize(
+    argnames="method",
+    argvalues=["POST", "PATCH", "PROPFIND"],
+)
 def test_method_outside_allowed_set(method: str) -> None:
     """
     Разработчик не может случайно включить повтор записи.
@@ -66,8 +75,8 @@ class CustomRetry(AsyncRetrying):
 
 
 @pytest.mark.parametrize(
-    "policy",
-    [
+    argnames="policy",
+    argvalues=[
         AsyncRetrying(),
         AsyncRetrying(stop=stop_never),
         CustomRetry(stop=stop_after_attempt(max_attempt_number=2)),
@@ -86,8 +95,8 @@ def test_requires_bounded_template(policy: AsyncRetrying) -> None:
 
 
 @pytest.mark.parametrize(
-    "option",
-    [
+    argnames="option",
+    argvalues=[
         "before",
         "after",
         "before_sleep",

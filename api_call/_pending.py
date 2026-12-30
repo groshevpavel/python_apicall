@@ -5,6 +5,7 @@ from copy import deepcopy
 from dataclasses import dataclass, field, replace
 from typing import Generic, Self, TypeAlias, cast, overload
 
+from . import _messages
 from ._operation import Inputs, Operation, Reservation, copy_part
 from ._processors import (
     A,
@@ -23,9 +24,6 @@ from .utils import copy_timeout, sanitize_headers
 
 
 _Values: TypeAlias = Mapping[str, object]
-_USED = "Pending call already started"
-_DUPLICATE = "Duplicate call parameter"
-_CONFLICT = "Conflicting request channels"
 
 
 def _fields(
@@ -40,9 +38,9 @@ def _fields(
     if isinstance(values, Unset):
         return fields
     if fields:
-        raise ValueError(_CONFLICT)
+        raise ValueError(_messages.CONFLICTING_CHANNELS)
     if not isinstance(values, Mapping):
-        raise TypeError("Expected a mapping")
+        raise TypeError(_messages.EXPECTED_MAPPING)
 
     return dict(values)
 
@@ -59,7 +57,7 @@ def _extend(
 
     extra = _fields(values, fields)
     if base and base.keys() & extra.keys():
-        raise ValueError(_DUPLICATE)
+        raise ValueError(_messages.DUPLICATE_PARAMETER)
 
     return {**(base or {}), **deepcopy(x=extra)}
 
@@ -89,7 +87,7 @@ class Channels(Generic[T]):
         """
 
         if self._started.used:
-            raise RuntimeError(_USED)
+            raise RuntimeError(_messages.CALL_ALREADY_STARTED)
 
     def _branch(
         self,
@@ -118,9 +116,9 @@ class Channels(Generic[T]):
 
         self._available()
         if not isinstance(values, Unset | Mapping):
-            raise TypeError("Expected a mapping")
+            raise TypeError(_messages.EXPECTED_MAPPING)
         if not isinstance(values, Unset) and fields:
-            raise ValueError(_CONFLICT)
+            raise ValueError(_messages.CONFLICTING_CHANNELS)
 
         extra = sanitize_headers(
             fields if isinstance(values, Unset) else values
@@ -128,7 +126,7 @@ class Channels(Generic[T]):
         headers = self._inputs.headers.copy()
         for name, value in extra.items():
             if name in headers:
-                raise ValueError(_DUPLICATE)
+                raise ValueError(_messages.DUPLICATE_PARAMETER)
             headers[name] = value
 
         return self._branch(replace(self._inputs, headers=headers))
@@ -144,7 +142,7 @@ class Channels(Generic[T]):
 
         self._available()
         if self._inputs.auth is not UNSET:
-            raise ValueError(_DUPLICATE)
+            raise ValueError(_messages.DUPLICATE_PARAMETER)
 
         return self._branch(replace(self._inputs, auth=value))
 
@@ -159,7 +157,7 @@ class Channels(Generic[T]):
 
         self._available()
         if self._inputs.timeout is not UNSET:
-            raise ValueError(_DUPLICATE)
+            raise ValueError(_messages.DUPLICATE_PARAMETER)
 
         return self._branch(replace(self._inputs, timeout=copy_timeout(value)))
 
@@ -174,7 +172,7 @@ class Channels(Generic[T]):
 
         self._available()
         if self._inputs.retry is not UNSET:
-            raise ValueError(_DUPLICATE)
+            raise ValueError(_messages.DUPLICATE_PARAMETER)
 
         return self._branch(replace(self._inputs, retry=freeze_retry(policy)))
 
@@ -224,11 +222,11 @@ class RestChannels(Channels[T]):
 
         self._available()
         if self._operation.graphql:
-            raise ValueError(_CONFLICT)
+            raise ValueError(_messages.CONFLICTING_CHANNELS)
         if self._inputs.short and not (
             params and self._operation.json_shortcut
         ):
-            raise ValueError(_CONFLICT)
+            raise ValueError(_messages.CONFLICTING_CHANNELS)
 
         return self._inputs
 
@@ -273,16 +271,17 @@ class RestChannels(Channels[T]):
 
         inputs = self._rest()
         if value is not UNSET and fields:
-            raise ValueError(_CONFLICT)
+            raise ValueError(_messages.CONFLICTING_CHANNELS)
         if (
             inputs.json is not UNSET
             or inputs.content is not None
             or inputs.data is not None
             or inputs.files is not None
         ):
-            raise ValueError(_CONFLICT)
+            raise ValueError(_messages.CONFLICTING_CHANNELS)
 
         body = deepcopy(x=fields if value is UNSET else value)
+
         return self._branch(replace(inputs, json=body))
 
     def content(
@@ -301,11 +300,12 @@ class RestChannels(Channels[T]):
             or inputs.data is not None
             or inputs.files is not None
         ):
-            raise ValueError(_CONFLICT)
+            raise ValueError(_messages.CONFLICTING_CHANNELS)
         if not isinstance(value, bytes | str | AsyncIterable):
-            raise TypeError("Expected text, bytes or an async byte stream")
+            raise TypeError(_messages.INVALID_CONTENT)
 
         resources = (Reservation(),) if isinstance(value, AsyncIterable) else ()
+
         return self._branch(
             replace(
                 inputs,
@@ -326,9 +326,10 @@ class RestChannels(Channels[T]):
 
         inputs = self._rest()
         if inputs.json is not UNSET or inputs.content is not None:
-            raise ValueError(_CONFLICT)
+            raise ValueError(_messages.CONFLICTING_CHANNELS)
 
         data = _extend(inputs.data, values, fields)
+
         return self._branch(replace(inputs, data=data))
 
     def files(
@@ -344,13 +345,13 @@ class RestChannels(Channels[T]):
 
         inputs = self._rest()
         if inputs.json is not UNSET or inputs.content is not None:
-            raise ValueError(_CONFLICT)
+            raise ValueError(_messages.CONFLICTING_CHANNELS)
 
         files = dict(inputs.files or {})
         resources = inputs.resources
         for name, part in _fields(values, fields).items():
             if name in files:
-                raise ValueError(_DUPLICATE)
+                raise ValueError(_messages.DUPLICATE_PARAMETER)
             content = part
             if isinstance(part, tuple) and len(part) >= 2:
                 content = part[1]
@@ -387,9 +388,10 @@ class DocumentChannels(Channels[T]):
 
         self._available()
         if self._operation.document is None or self._inputs.short:
-            raise ValueError(_CONFLICT)
+            raise ValueError(_messages.CONFLICTING_CHANNELS)
 
         variables = _extend(self._inputs.fields, values, fields)
+
         return self._branch(replace(self._inputs, fields=variables))
 
 
@@ -412,9 +414,10 @@ class BuildChannels(Channels[T]):
 
         self._available()
         if self._operation.build is None or self._inputs.short:
-            raise ValueError(_CONFLICT)
+            raise ValueError(_messages.CONFLICTING_CHANNELS)
 
         arguments = _extend(self._inputs.fields, values, fields)
+
         return self._branch(replace(self._inputs, fields=arguments))
 
 
@@ -452,7 +455,7 @@ class PendingCall(
         self._started.used = True
         for resource in self._inputs.resources:
             if resource.used:
-                raise RuntimeError("Request stream already used")
+                raise RuntimeError(_messages.STREAM_ALREADY_USED)
 
         for resource in self._inputs.resources:
             resource.used = True

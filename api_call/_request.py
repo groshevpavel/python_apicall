@@ -8,6 +8,7 @@ from typing import IO, TypeAlias, cast
 
 import httpx
 
+from . import _messages
 from ._response import encode_json
 from ._types import UNSET, RequestSpec
 from .utils import copy_timeout, sanitize_headers, target_url
@@ -34,12 +35,12 @@ def _query(
     for key, value in params.items():
         values = value if isinstance(value, list) else [value]
         if not isinstance(key, str) or not values:
-            raise ValueError("Invalid query parameter")
+            raise ValueError(_messages.INVALID_QUERY_PARAMETER)
         for item in values:
             if not isinstance(item, str | int | float) or (
                 isinstance(item, float) and not math.isfinite(item)
             ):
-                raise ValueError("Invalid query value")
+                raise ValueError(_messages.INVALID_QUERY_VALUE)
             pairs.append((key, item))
 
     return httpx.QueryParams(tuple(pairs))
@@ -52,15 +53,15 @@ def _validate_form(fields: dict[str, object]) -> None:
 
     for key, value in fields.items():
         if not isinstance(key, str):
-            raise ValueError("Invalid form field")
+            raise ValueError(_messages.INVALID_FORM_FIELD)
         values = value if isinstance(value, list | tuple) else (value,)
         if not values:
-            raise ValueError("Empty form field sequence")
+            raise ValueError(_messages.EMPTY_FORM_SEQUENCE)
         for item in values:
             if not isinstance(item, str | int | float):
-                raise ValueError("Invalid form value")
+                raise ValueError(_messages.INVALID_FORM_VALUE)
             if isinstance(item, float) and not math.isfinite(item):
-                raise ValueError("Invalid form number")
+                raise ValueError(_messages.INVALID_FORM_NUMBER)
 
 
 def _files(
@@ -73,20 +74,20 @@ def _files(
     if parts is None:
         return None
     if not parts:
-        raise ValueError("Expected at least one file")
+        raise ValueError(_messages.EMPTY_FILES)
 
     for field, part in parts.items():
         if not isinstance(field, str):
-            raise TypeError("Invalid file field")
+            raise TypeError(_messages.INVALID_FILE_FIELD)
         if isinstance(part, tuple):
             if not 2 <= len(part) <= 4:
-                raise ValueError("Invalid file tuple")
+                raise ValueError(_messages.INVALID_FILE_TUPLE)
             name, content = part[:2]
             if name is not None and not isinstance(name, str):
-                raise TypeError("Expected a filename")
+                raise TypeError(_messages.INVALID_FILENAME)
             if len(part) > 2 and part[2] is not None:
                 if not isinstance(part[2], str):
-                    raise TypeError("Expected a media type")
+                    raise TypeError(_messages.INVALID_MEDIA_TYPE)
                 sanitize_headers({"Content-Type": part[2]})
             if len(part) == 4:
                 sanitize_headers(part[3])
@@ -96,7 +97,7 @@ def _files(
             isinstance(content, bytes | str)
             or callable(getattr(content, "read", None))
         ):
-            raise TypeError("Expected a binary file or bytes")
+            raise TypeError(_messages.INVALID_FILE_CONTENT)
 
     return cast(Mapping[str, _File], parts)
 
@@ -118,9 +119,9 @@ def prepare_request(
             or not isinstance(spec.auth[0], str)
             or not isinstance(spec.auth[1], str)
         ):
-            raise TypeError("Expected a username and password pair")
+            raise TypeError(_messages.INVALID_CREDENTIALS)
         if "authorization" in headers:
-            raise ValueError("Conflicting authorization")
+            raise ValueError(_messages.CONFLICTING_AUTHORIZATION)
 
     channels = (
         spec.json is not UNSET,
@@ -128,7 +129,7 @@ def prepare_request(
         spec.data is not None or spec.files is not None,
     )
     if sum(channels) > 1:
-        raise ValueError("Conflicting request bodies")
+        raise ValueError(_messages.CONFLICTING_BODIES)
 
     if spec.data is not None:
         _validate_form(fields=spec.data)
@@ -137,7 +138,7 @@ def prepare_request(
     if content is not None and not isinstance(
         content, str | bytes | AsyncIterable
     ):
-        raise TypeError("Expected text, bytes or an async byte stream")
+        raise TypeError(_messages.INVALID_CONTENT)
 
     if spec.json is not UNSET:
         content = encode_json(spec.json)

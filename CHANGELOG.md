@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.1.1rc1
+
+This maintenance release keeps the public API and runtime dependencies of
+`0.1.0`.
+
+- Centralize validation and execution errors while preserving their messages.
+- Add five runnable REST and GraphQL examples with offline tests for GitHub,
+  Open-Meteo, JSONPlaceholder, httpbin and Countries.
+- Show how to catch discarded `PendingCall` results with mypy's
+  `unused-awaitable` check.
+- Test the optional GraphQLuery builder with a self-contained orders schema.
+
 ## 0.1.0
 
 This release brings reusable REST and GraphQL operations to Python 3.11 and

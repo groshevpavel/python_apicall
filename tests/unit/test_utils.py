@@ -56,8 +56,8 @@ def test_bad_base(address: str) -> None:
 
     with pytest.raises(expected_exception=ValueError) as error:
         ApiClient(base_url=address)
-    assert "pass" not in str(error.value)
-    assert "secret" not in str(error.value)
+    assert "pass" not in str(object=error.value)
+    assert "secret" not in str(object=error.value)
 
 
 @pytest.mark.parametrize(

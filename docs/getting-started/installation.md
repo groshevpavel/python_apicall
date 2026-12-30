@@ -29,8 +29,8 @@ python -m pip check
 python -c "import api_call; print(api_call.__version__)"
 ```
 
-The last command prints the installed version. To match this guide exactly,
-use `python -m pip install python-apicall==0.1.0`.
+The last command prints the installed version. The stable PyPI release is
+`0.1.0`. The `0.1.1rc1` candidate is for testing on TestPyPI.
 
 ## Work from a checkout
 
@@ -42,7 +42,7 @@ uv sync --locked
 uv run python -c "import api_call; print(api_call.__version__)"
 ```
 
-The version should read `0.1.0`. Try the [quick start](quickstart.md)
+The version should read `0.1.1rc1`. Try the [quick start](quickstart.md)
 from the same directory.
 
 ## Install into an existing application
@@ -53,13 +53,13 @@ virtual environment, supply the path to the resulting file.
 === "pip"
 
     ```bash
-    python -m pip install /path/to/dist/python_apicall-0.1.0-py3-none-any.whl
+    python -m pip install /path/to/dist/python_apicall-0.1.1rc1-py3-none-any.whl
     ```
 
 === "uv"
 
     ```bash
-    uv pip install /path/to/dist/python_apicall-0.1.0-py3-none-any.whl
+    uv pip install /path/to/dist/python_apicall-0.1.1rc1-py3-none-any.whl
     ```
 
 The wheel contains the library and type information. The examples, test suite

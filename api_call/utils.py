@@ -8,6 +8,7 @@ from urllib.parse import quote, unquote, urlsplit
 
 import httpx
 
+from . import _messages
 from ._types import HeaderInput, Timeout
 
 
@@ -27,7 +28,7 @@ def _check_path(
     """
 
     if "?" in path or "#" in path or path != path.strip():
-        raise ValueError("Invalid request path")
+        raise ValueError(_messages.INVALID_PATH)
 
     # The template was checked before substitution. In /{id},
     # a value of "/a" encodes the slash as part of the ID.
@@ -35,20 +36,20 @@ def _check_path(
         if (level == 0 or not rendered) and (
             _SCHEME.match(string=path.lstrip()) or path.startswith("//")
         ):
-            raise ValueError("Unsafe request path")
+            raise ValueError(_messages.UNSAFE_PATH)
         if (
             _CONTROL.search(string=path)
             or "\\" in path
-            or not {".", ".."}.isdisjoint(path.split("/"))
+            or not {".", ".."}.isdisjoint(path.split(sep="/"))
         ):
-            raise ValueError("Unsafe request path")
+            raise ValueError(_messages.UNSAFE_PATH)
 
         decoded = unquote(string=path)
         if decoded == path:
             return
         path = decoded
 
-    raise ValueError("Too many URL encoding levels")
+    raise ValueError(_messages.EXCESSIVE_URL_ENCODING)
 
 
 def base_info(
@@ -85,9 +86,9 @@ def base_info(
         if not url.host:
             raise ValueError
     except (ValueError, UnicodeError, httpx.InvalidURL):
-        raise ValueError("Invalid base URL") from None
+        raise ValueError(_messages.INVALID_BASE_URL) from None
 
-    return url, url.netloc.decode("ascii").lower()
+    return url, url.netloc.decode(encoding="ascii").lower()
 
 
 def path_fields(path: str, /) -> frozenset[str]:
@@ -96,7 +97,7 @@ def path_fields(path: str, /) -> frozenset[str]:
     """
 
     if not isinstance(path, str):
-        raise TypeError("Expected a path string")
+        raise TypeError(_messages.EXPECTED_PATH_STRING)
 
     _check_path(path=path)
     literal = _FIELD.sub(
@@ -104,7 +105,7 @@ def path_fields(path: str, /) -> frozenset[str]:
         string=path,
     )
     if "{" in literal or "}" in literal:
-        raise ValueError("Invalid path placeholder")
+        raise ValueError(_messages.INVALID_PLACEHOLDER)
 
     return frozenset(_FIELD.findall(string=path))
 
@@ -115,12 +116,12 @@ def _segment(value: object) -> str:
     """
 
     if isinstance(value, bool) or not isinstance(value, str | int):
-        raise TypeError("Expected a string or integer path value")
-    if str(value) in ("", ".", ".."):
-        raise ValueError("Invalid path value")
+        raise TypeError(_messages.INVALID_PATH_VALUE_TYPE)
+    if str(object=value) in ("", ".", ".."):
+        raise ValueError(_messages.INVALID_PATH_VALUE)
 
     return quote(
-        string=str(value),
+        string=str(object=value),
         safe="",
     )
 
@@ -135,7 +136,7 @@ def render_path(
     """
 
     if values.keys() != path_fields(path):
-        raise ValueError("Path parameters do not match the template")
+        raise ValueError(_messages.PATH_PARAMETER_MISMATCH)
 
     return _FIELD.sub(
         repl=lambda match: _segment(value=values[match[1]]),
@@ -159,14 +160,14 @@ def target_url(
         path=path,
         rendered=True,
     )
-    prefix = base.raw_path.decode("ascii").rstrip("/")
+    prefix = base.raw_path.decode(encoding="ascii").rstrip("/")
     target = base.copy_with(path=f"{prefix}/{path.removeprefix('/')}")
     if (
         target.scheme != base.scheme
         or target.netloc != base.netloc
         or not target.raw_path.startswith(f"{prefix}/".encode())
     ):
-        raise ValueError("Path outside base URL")
+        raise ValueError(_messages.PATH_OUTSIDE_BASE_URL)
 
     return target
 
@@ -182,10 +183,10 @@ def sanitize_headers(
     try:
         result = httpx.Headers(headers=headers)
     except (UnicodeError, AttributeError, TypeError):
-        raise ValueError("Invalid HTTP headers") from None
+        raise ValueError(_messages.INVALID_HEADERS) from None
 
     if len(result.multi_items()) != len(set(result.keys())):
-        raise ValueError("Duplicate HTTP headers")
+        raise ValueError(_messages.DUPLICATE_HEADERS)
 
     for name, value in result.multi_items():
         if not _HEADER.fullmatch(string=name) or name in {
@@ -193,9 +194,9 @@ def sanitize_headers(
             "transfer-encoding",
             "content-length",
         }:
-            raise ValueError("Invalid or reserved header")
+            raise ValueError(_messages.INVALID_HEADER_NAME)
         if _CONTROL.search(string=value):
-            raise ValueError("Invalid HTTP header value")
+            raise ValueError(_messages.INVALID_HEADER_VALUE)
 
     return result
 
@@ -217,7 +218,7 @@ def copy_timeout(value: Timeout, /) -> Timeout:
             or not math.isfinite(seconds)
             or seconds <= 0
         ):
-            raise ValueError("Timeout must be finite and positive")
+            raise ValueError(_messages.INVALID_TIMEOUT)
 
     return (
         httpx.Timeout(timeout=value)

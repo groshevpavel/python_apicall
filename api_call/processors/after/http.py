@@ -4,6 +4,7 @@ from collections.abc import Callable, Mapping
 
 import httpx
 
+from ... import _messages
 from ..._response import ApiError, JsonValue, decode_json
 
 
@@ -73,9 +74,9 @@ def pick(
         """
 
         if not isinstance(value, Mapping):
-            raise TypeError("Expected a mapping for field selection")
+            raise TypeError(_messages.EXPECTED_FIELD_MAPPING)
         if name not in value:
-            raise KeyError("Missing field")
+            raise KeyError(_messages.MISSING_FIELD)
 
         return value[name]
 
