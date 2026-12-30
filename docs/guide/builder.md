@@ -62,3 +62,49 @@ See the [PendingCall reference](../reference/pending.md) for the full list of st
 Type hints expose the available building blocks. The client also checks the
 combination at runtime. For example, a GraphQL operation rejects REST body
 steps even if your editor suggests them on a pending call.
+
+## Catch discarded calls with mypy
+
+Suppose your client retries GET requests and you want to make just one
+attempt for the second page. Spot the mistake in this example.
+
+```python
+from api_call import ApiClient
+
+
+async def load_page(client: ApiClient) -> int:
+    request = client.get("/releases")(page=2)
+    request.retry(None)  # Discards the call with retries disabled.
+    response = await request
+    return response.status_code
+```
+
+The original request still uses the client's [retry policy](retries.md).
+Save the new branch with `request = request.retry(None)` before awaiting
+it. You can also configure and run the call in one expression.
+
+```python
+response = await request.retry(None)
+```
+
+In the second form, omit the original `await request`. Awaiting both
+branches would send two separate requests.
+
+To flag the discarded result before running the code, add these settings
+to your application's `pyproject.toml` and run mypy on your code.
+
+```toml
+[tool.mypy]
+enable_error_code = ["unused-awaitable"]
+check_untyped_defs = true
+```
+
+If you already enable other error codes, append `"unused-awaitable"` to
+that list. `check_untyped_defs` also checks function bodies without type
+annotations. Installing `python-apicall` leaves your mypy settings unchanged.
+
+Mypy reports [`unused-awaitable`](https://mypy.readthedocs.io/en/stable/error_code_list2.html#check-that-awaitable-return-value-is-used-unused-awaitable)
+when it can see that a statement discards an awaitable such as a
+`PendingCall`. The same check catches dropped `.headers(...)` and
+`.timeout(...)` results. It cannot tell whether you eventually await a
+call saved in a variable.

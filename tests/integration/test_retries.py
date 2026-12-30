@@ -444,7 +444,7 @@ async def test_branch_precedence_and_independent_attempts(
         operation = client.get(retry=TWO)
         pending = operation()
         with pytest.raises(expected_exception=ValueError):
-            pending.retry(None).retry(custom)
+            _ = pending.retry(None).retry(custom)
         assert not calls
 
         await asyncio.gather(

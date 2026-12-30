@@ -107,4 +107,4 @@ def test_unsupported_hook(option: str) -> None:
     with pytest.raises(expected_exception=ValueError):
         client.get(retry=template)
     with pytest.raises(expected_exception=ValueError):
-        client.get()().retry(template)
+        _ = client.get()().retry(template)

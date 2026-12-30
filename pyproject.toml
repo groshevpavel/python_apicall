@@ -41,6 +41,7 @@ version = {attr = "api_call.__version__"}
 
 [tool.mypy]
 strict = true
+enable_error_code = ["unused-awaitable"]
 exclude = ["venv", ".venv", "alembic"]
 
 [tool.ruff]

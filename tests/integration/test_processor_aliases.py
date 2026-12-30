@@ -52,9 +52,9 @@ async def test_rest_aliases_keep_post_and_branches_independent() -> None:
         assert (await pending).json() == {"branch": None}
         assert (await save(**fields)).json() == {"branch": None}
         with pytest.raises(expected_exception=RuntimeError):
-            second.before(before.request_id)
+            _ = second.before(before.request_id)
         with pytest.raises(expected_exception=RuntimeError):
-            second.after(after.json)
+            _ = second.after(after.json)
 
 
 async def test_graphql_aliases_preserve_document_and_builder() -> None:

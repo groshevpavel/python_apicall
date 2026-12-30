@@ -26,8 +26,12 @@ Keyword arguments create fields, so `.body(42)` sends `42` and
 | GraphQL document | `.variables()` |
 | GraphQL builder | `.arguments()` |
 
-Every step returns another branch. A short call already supplies the path
-and the method's default data channel, even if the data is empty.
+Each configuration step returns a new branch. Save or await the result.
+See [Catch discarded calls with mypy](../guide/builder.md#catch-discarded-calls-with-mypy)
+to detect a standalone `request.retry(None)` that leaves `request` unchanged.
+
+A short call already supplies the path and the method's default data
+channel, even if the data is empty.
 
 If sibling branches inherit the same open file or async byte stream, only
 one can run. Separate branches can reuse immutable bytes, including bytes

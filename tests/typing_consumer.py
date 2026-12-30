@@ -4,7 +4,7 @@ import asyncio
 
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
-from typing import assert_type
+from typing import TYPE_CHECKING, assert_type
 
 import httpx
 
@@ -115,11 +115,18 @@ async def main() -> None:
         assert_type(short, ApiCall[str])
         assert_type(await short(id=42), str)
         once = raw(id=42).before(preprocessors.request_id).after(read_order)
-        assert_type(once, PendingCall[Order])
+        _ = assert_type(once, PendingCall[Order])
         assert_type(await once.after(ReadId()), str)
         model = after.as_model(Order)
         order = client.get(postprocessors=(model,))
-        assert_type(order(), PendingCall[Order])
+        _ = assert_type(order(), PendingCall[Order])
+        if TYPE_CHECKING:
+            request = order()
+            # Если mypy пропустит потерю результата, сработает unused-ignore.
+            request.retry(None)  # type: ignore[unused-awaitable]
+            request = request.retry(None)
+            assert_type(await request, Order)
+
         assert_type(await order().timeout(5), Order)
         assert_type(await order.retry(None).run(), Order)
         assert_type(await raw(id=1).postprocessors(after.json, model), Order)
@@ -176,7 +183,7 @@ async def main() -> None:
         assert_type(await typed(page=4), list[Order])
         pages = built.before(request_id).after(require_data, pick, many)
         page = pages(page=5)
-        assert_type(page, PendingCall[list[Order]])
+        _ = assert_type(page, PendingCall[list[Order]])
         assert_type(await page.after(len), int)
         assert_type(await pages.arguments(page=6), list[Order])
 

@@ -171,7 +171,7 @@ async def test_pending_used_once_even_on_cancellation() -> None:
         with pytest.raises(expected_exception=RuntimeError):
             await pending.run()
         with pytest.raises(expected_exception=RuntimeError):
-            pending.timeout(2)
+            _ = pending.timeout(2)
         assert calls == 1
 
         await asyncio.gather(save(id=1), save(id=1))

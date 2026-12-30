@@ -70,4 +70,4 @@ jobs:
           cd "$RUNNER_TEMP"
           "$python" -I -m pytest -q --import-mode=importlib "$GITHUB_WORKSPACE/tests"
           "$python" -I typing_consumer.py
-          "$python" -I -m mypy --strict typing_consumer.py
+          "$python" -I -m mypy --strict --enable-error-code=unused-awaitable typing_consumer.py
