@@ -36,7 +36,8 @@ Choose an operation to see how a response becomes a Pydantic model. Both example
 
     **Result** &nbsp; `[Order(id='042')]`
 
-[Run the complete example →](getting-started/quickstart.md)
+[Run the local example →](getting-started/quickstart.md) ·
+[Try five real APIs →](real-apis/index.md)
 
 ## Explore the library
 

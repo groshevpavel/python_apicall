@@ -55,6 +55,21 @@ uv run python examples/quickstart.py
 
 The script prints `REST and GraphQL returned order 042`. No API key is required.
 
+## Try a real API
+
+From the checkout, look up Japan and Germany with a GraphQL document and
+a query builder. The script prints each capital and the languages spoken there.
+
+```bash
+uv run python examples/real_apis/countries.py --live
+```
+
+Explore [five runnable examples](examples/real_apis) for GitHub releases,
+Open-Meteo weather, JSONPlaceholder posts, httpbin uploads and Countries
+GraphQL. Each script shows help without `--live`. No key is required.
+See the [real API guide](https://groshevpavel.github.io/python_apicall/real-apis/)
+for expected results and offline tests.
+
 ## Documentation
 
 Start with the [quick start](https://groshevpavel.github.io/python_apicall/getting-started/quickstart/),

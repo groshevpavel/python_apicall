@@ -27,6 +27,14 @@ nav = [
     { "Error handling" = "guide/errors.md" },
     { "Client lifecycle" = "guide/lifecycle.md" },
   ] },
+  { "Real APIs" = [
+    { "Choose an example" = "real-apis/index.md" },
+    { "GitHub releases" = "real-apis/github.md" },
+    { "Open-Meteo weather" = "real-apis/open-meteo.md" },
+    { "JSONPlaceholder posts" = "real-apis/jsonplaceholder.md" },
+    { "httpbin uploads" = "real-apis/httpbin.md" },
+    { "Countries GraphQL" = "real-apis/countries.md" },
+  ] },
   { "Cookbook" = [
     { "Pagination" = "cookbook/pagination.md" },
     { "Token refresh" = "cookbook/token-refresh.md" },
