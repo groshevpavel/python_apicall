@@ -1,6 +1,6 @@
 # Changelog
 
-## 0.1.1rc1
+## 0.1.1
 
 This maintenance release keeps the public API and runtime dependencies of
 `0.1.0`.

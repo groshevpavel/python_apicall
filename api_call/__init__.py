@@ -1,6 +1,6 @@
 """Reusable asynchronous REST and GraphQL operations."""
 
-__version__ = "0.1.1rc1"
+__version__ = "0.1.1"
 
 from . import processors
 from ._call import ApiCall, GraphQLCall
